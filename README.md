@@ -3,7 +3,7 @@
 DeepSeek Harness 的本地备份插件：定时备份 DSH_HOME，并在检测到更新前创建一份独立快照。
 
 - GitHub 仓库：<https://github.com/www1223990/dsh-local-backup>
-- 当前版本安装包：<https://github.com/www1223990/dsh-local-backup/releases/download/v0.2.0/dsh-local-backup-0.2.0.tgz>
+- 当前版本安装包：<https://github.com/www1223990/dsh-local-backup/releases/download/v0.2.1/dsh-local-backup-0.2.1.tgz>
 
 ## 安装到另一台 DSH
 
@@ -13,7 +13,7 @@ DeepSeek Harness 的本地备份插件：定时备份 DSH_HOME，并在检测到
 2. 点 **Add plugin**。
 3. 在包地址里填下面任意一个：
    - Git 仓库地址：`https://github.com/www1223990/dsh-local-backup`
-   - Release 安装包：上面的 `dsh-local-backup-0.2.0.tgz` 下载地址
+   - Release 安装包：上面的 `dsh-local-backup-0.2.1.tgz` 下载地址
    - 或者下载仓库 ZIP 并解压，填解压目录的绝对路径
 4. 安装完成后启用插件，在对话输入 `/backup-local help` 确认命令注册成功。
 
@@ -35,7 +35,7 @@ DeepSeek Harness 的本地备份插件：定时备份 DSH_HOME，并在检测到
 - 备份目录：默认 `<DSH_HOME>/backups`；可用环境变量 `DSH_BACKUP_DIR`、配置或命令修改。
 - 插件状态/日志：`<DSH_HOME>/profiles/<profile>/.dsh-local-backup/`（`plugin.log`、`settings.json`）；更新前守护进程的 `watcher.log` 与 `.watcher.json` 在备份目录中。
 - 缓存目录：若 DSH 的缓存被重定向到 `<DSH_HOME>/cache`（例如 Electron 用户数据、ego 浏览器、pnpm store），它们不会被归档。
-- 归档排除：`node_modules`、`dsh-runtimes`、`cache`、`backups`（含备份目录自身以及配置在 DSH_HOME 内的自定义备份目录）、锁文件与临时文件，避免体积过大和递归备份。
+- 归档排除：`node_modules`、`dsh-runtimes`、`cache`、`backups`（含备份目录自身以及配置在 DSH_HOME 内的自定义备份目录）、`c-relocated`（重定向的 Windows 用户数据目录，其中 Chromium 的 Cookies 等数据库在 DSH 运行时被占用，tar 会因权限拒绝而失败）、锁文件与临时文件，避免体积过大、递归备份或打包失败。
 
 ## 命令
 
@@ -75,6 +75,7 @@ DeepSeek Harness 的本地备份插件：定时备份 DSH_HOME，并在检测到
 
 ## 版本记录
 
+- 0.2.1：归档排除 `<DSH_HOME>/c-relocated`，修复 Windows 上因 Chromium 锁定的 Cookies 等数据库导致 tar 报 `Permission denied`、备份失败的问题。注意该目录里的重定向用户数据不再进入备份。
 - 0.2.0：默认备份目录改为 `<DSH_HOME>/backups`；归档排除 `<DSH_HOME>/cache`、`<DSH_HOME>/backups`，以及配置在 DSH_HOME 内的自定义备份目录。
 - 0.1.0：首个版本：手动/定时备份、更新前快照、校验与解包、自动清理。
 
