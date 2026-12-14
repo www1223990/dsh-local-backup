@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Local backups",
+    "description": "Scheduled local backups of DSH data and an automatic pre-upgrade snapshot when an update is staged. Adds the /backup-local command for backup, status, verification, and extraction. Archives exclude node_modules, dsh-runtimes, cache, backups, lock files, and temporary files; turning off the bundle stops scheduled backups and the watcher but leaves existing archives on disk."
+  }
+}

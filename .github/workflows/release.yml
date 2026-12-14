@@ -1,0 +1,31 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Pack the plugin
+        run: |
+          mkdir -p dist
+          npm pack --pack-destination dist
+          version="${GITHUB_REF_NAME#v}"
+          mv dist/*.tgz "dist/dsh-local-backup-${version}.tgz"
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/dsh-local-backup-*.tgz \
+            --title "dsh-local-backup $GITHUB_REF_NAME" \
+            --generate-notes
