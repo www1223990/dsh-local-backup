@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "本地备份",
-    "description": "定时备份 DSH 数据，并在检测到更新时自动生成更新前快照；新增 /backup-local 命令，用于备份、查看状态、校验和解包。归档不包含 node_modules、dsh-runtimes、cache、backups、锁文件和临时文件；关闭此插件会停止定时备份和守护进程，但已有归档仍保留在磁盘上。"
+    "description": "定时备份 DSH 数据，并在检测到更新时自动生成更新前快照；在设置页提供「本地备份」界面，并保留 /backup-local 命令，用于备份、查看状态、校验、解包、定时与保留策略、备份目录和守护进程控制。更新前守护进程使用安装目录之外的 Node 运行，不会阻塞更新。归档不包含 node_modules、dsh-runtimes、cache、backups、c-relocated、锁文件和临时文件；关闭此插件会停止定时备份和守护进程，但已有归档仍保留在磁盘上。"
   }
 }

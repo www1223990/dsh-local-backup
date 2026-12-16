@@ -1,6 +1,6 @@
 {
   "name": "dsh-local-backup",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "description": "Local scheduled backups and pre-upgrade snapshots for DeepSeek Harness",
   "license": "MIT",
   "author": "www1223990",
@@ -8,6 +8,7 @@
   "main": "./lib/index.js",
   "exports": {
     ".": "./lib/index.js",
+    "./client": "./client.js",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg",
     "./cordis.patch.yml": "./cordis.patch.yml",
@@ -15,6 +16,7 @@
   },
   "files": [
     "lib",
+    "client.js",
     "locale",
     "cordis.patch.yml",
     "README.md",
@@ -35,6 +37,10 @@
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true
     }
   }
 }

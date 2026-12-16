@@ -4,7 +4,7 @@ DeepSeek Harness 的本地备份插件：定时备份 DSH_HOME，并在检测到
 
 - GitHub 仓库：<https://github.com/www1223990/dsh-local-backup>
 - npm 包：<https://www.npmjs.com/package/dsh-local-backup>
-- 当前版本安装包：<https://github.com/www1223990/dsh-local-backup/releases/download/v0.2.2/dsh-local-backup-0.2.2.tgz>
+- 当前版本安装包：<https://github.com/www1223990/dsh-local-backup/releases/download/v0.3.0/dsh-local-backup-0.3.0.tgz>
 
 ## 安装到另一台 DSH
 
@@ -15,11 +15,23 @@ DeepSeek Harness 的本地备份插件：定时备份 DSH_HOME，并在检测到
 3. 在包地址里填下面任意一个：
    - npm 包名：`dsh-local-backup`
    - Git 仓库地址：`https://github.com/www1223990/dsh-local-backup`
-   - Release 安装包：上面的 `dsh-local-backup-0.2.2.tgz` 下载地址
+   - Release 安装包：上面的 `dsh-local-backup-0.3.0.tgz` 下载地址
    - 或者下载仓库 ZIP 并解压，填解压目录的绝对路径
 4. 安装完成后启用插件，在对话输入 `/backup-local help` 确认命令注册成功。
 
 > 命令行方式：`dsh plugin --profile <profile> add dsh-local-backup`（或替换为 Git 地址、本地路径）。桌面版的 `desktop` profile 建议直接用插件页面安装。
+
+## 设置页
+
+打开 DSH 设置，在左侧选择 **本地备份**，可以：
+
+- 查看备份目录、定时策略、保留份数、归档数量、上次备份和下次计划；
+- 立即备份、生成更新前快照、校验最新备份；
+- 修改定时间隔、普通/更新前保留份数、备份目录；
+- 启动或停止更新前守护进程；
+- 选择一个归档并校验或解包。
+
+设置页和 `/backup-local` 命令使用同一套核心操作与设置文件。
 
 ## 功能
 
@@ -28,6 +40,8 @@ DeepSeek Harness 的本地备份插件：定时备份 DSH_HOME，并在检测到
 - **更新前快照**：
   - 插件后台守护进程每 10 秒检查安装目录旁的 `*.new / *.update / *.staging` 暂存目录，以及安装包 `resources/app.asar` 的版本/指纹变化；
   - 检测到更新过程时，在更新启动前抓取 `dsh-pre-upgrade-<时间>` 快照；
+  - 守护进程使用安装目录之外的 Node 运行（优先使用 `<DSH_HOME>/dsh-runtimes/.../node.exe`，也可用环境变量 `DSH_LOCAL_BACKUP_NODE` 指定），不会以 `DeepSeek Harness.exe` 的身份阻塞 Windows 更新安装器；
+  - 插件启动时会自动替换旧版或可执行文件不安全的守护进程；如果找不到安全的 Node，会跳过守护进程以避免阻塞更新；
   - 插件宿主每次加载时也会做一次版本变化检查作为兜底。
 - **归档校验与解包**：SHA-256 校验 + tar 可读性检查；`extract` 只解包到备份目录下的 `extracted/`，不会覆盖正在运行的 DSH 数据。
 - **自动清理**：普通备份默认保留 14 份，更新前快照默认保留 3 份。
@@ -77,6 +91,7 @@ DeepSeek Harness 的本地备份插件：定时备份 DSH_HOME，并在检测到
 
 ## 版本记录
 
+- 0.3.0：修复 Windows 更新安装被守护进程占用 DSH 主程序阻塞的问题：watcher 改用安装目录外的 Node 运行，插件启动时自动替换旧版 watcher；新增设置页「本地备份」，提供备份操作、设置表单、归档列表和守护进程控制。
 - 0.2.2：包名改为 `dsh-local-backup` 并发布到 npm（此前为本地/Release 专用的 `@local/dsh-local-backup`）。
 - 0.2.1：归档排除 `<DSH_HOME>/c-relocated`，修复 Windows 上因 Chromium 锁定的 Cookies 等数据库导致 tar 报 `Permission denied`、备份失败的问题。注意该目录里的重定向用户数据不再进入备份。
 - 0.2.0：默认备份目录改为 `<DSH_HOME>/backups`；归档排除 `<DSH_HOME>/cache`、`<DSH_HOME>/backups`，以及配置在 DSH_HOME 内的自定义备份目录。
@@ -92,11 +107,13 @@ DeepSeek Harness 的本地备份插件：定时备份 DSH_HOME，并在检测到
 dsh-local-backup/
   package.json
   cordis.patch.yml
+  client.js      设置页（Client 插件）
   README.md
   LICENSE
   .github/workflows/release.yml
   lib/
-    index.js     Host 插件：命令、定时调度、版本变化检查
+    index.js     Host 插件：命令、定时调度、版本变化检查、设置页 API
     core.mjs     归档、校验、设置、状态、锁、宿主检测
     watch.mjs    独立更新前守护进程
+    ui-api.mjs   设置页 JSON 接口与请求校验
 ```
