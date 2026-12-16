@@ -20,8 +20,6 @@ jobs:
         run: |
           mkdir -p dist
           npm pack --pack-destination dist
-          version="${GITHUB_REF_NAME#v}"
-          mv dist/*.tgz "dist/dsh-local-backup-${version}.tgz"
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
