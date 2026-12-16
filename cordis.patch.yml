@@ -1,4 +1,4 @@
 - insert:
     - id: dsh-local-backup
-      name: '@local/dsh-local-backup'
+      name: 'dsh-local-backup'
       config: {}

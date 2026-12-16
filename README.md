@@ -3,7 +3,8 @@
 DeepSeek Harness 的本地备份插件：定时备份 DSH_HOME，并在检测到更新前创建一份独立快照。
 
 - GitHub 仓库：<https://github.com/www1223990/dsh-local-backup>
-- 当前版本安装包：<https://github.com/www1223990/dsh-local-backup/releases/download/v0.2.1/dsh-local-backup-0.2.1.tgz>
+- npm 包：<https://www.npmjs.com/package/dsh-local-backup>
+- 当前版本安装包：<https://github.com/www1223990/dsh-local-backup/releases/download/v0.2.2/dsh-local-backup-0.2.2.tgz>
 
 ## 安装到另一台 DSH
 
@@ -12,12 +13,13 @@ DeepSeek Harness 的本地备份插件：定时备份 DSH_HOME，并在检测到
 1. 打开 DSH 的 **Plugins** 页面。
 2. 点 **Add plugin**。
 3. 在包地址里填下面任意一个：
+   - npm 包名：`dsh-local-backup`
    - Git 仓库地址：`https://github.com/www1223990/dsh-local-backup`
-   - Release 安装包：上面的 `dsh-local-backup-0.2.1.tgz` 下载地址
+   - Release 安装包：上面的 `dsh-local-backup-0.2.2.tgz` 下载地址
    - 或者下载仓库 ZIP 并解压，填解压目录的绝对路径
 4. 安装完成后启用插件，在对话输入 `/backup-local help` 确认命令注册成功。
 
-> 命令行方式：`dsh plugin --profile <profile> add <包名、Git 地址或本地路径>`。桌面版的 `desktop` profile 建议直接用插件页面安装。
+> 命令行方式：`dsh plugin --profile <profile> add dsh-local-backup`（或替换为 Git 地址、本地路径）。桌面版的 `desktop` profile 建议直接用插件页面安装。
 
 ## 功能
 
@@ -75,6 +77,7 @@ DeepSeek Harness 的本地备份插件：定时备份 DSH_HOME，并在检测到
 
 ## 版本记录
 
+- 0.2.2：包名改为 `dsh-local-backup` 并发布到 npm（此前为本地/Release 专用的 `@local/dsh-local-backup`）。
 - 0.2.1：归档排除 `<DSH_HOME>/c-relocated`，修复 Windows 上因 Chromium 锁定的 Cookies 等数据库导致 tar 报 `Permission denied`、备份失败的问题。注意该目录里的重定向用户数据不再进入备份。
 - 0.2.0：默认备份目录改为 `<DSH_HOME>/backups`；归档排除 `<DSH_HOME>/cache`、`<DSH_HOME>/backups`，以及配置在 DSH_HOME 内的自定义备份目录。
 - 0.1.0：首个版本：手动/定时备份、更新前快照、校验与解包、自动清理。
