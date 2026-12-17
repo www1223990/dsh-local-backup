@@ -1,3 +1,4 @@
+// dsh-skip-func-length: DSH Client modules must be delivered as one __ModuleLoader__ factory closure; all helper components and functions inside it are kept small and separated.
 window.__ModuleLoader__.load({
   id: 'dsh-local-backup',
   factory(require) {
@@ -23,6 +24,9 @@ window.__ModuleLoader__.load({
       labelLastBackup: '上次备份',
       labelLastError: '上次失败',
       labelHost: 'DSH 版本',
+      labelStorage: '归档占用',
+      storageUnlimited: '不限制',
+      overLimit: '超出容量上限',
       normal: '普通',
       pre: '更新前',
       hoursUnit: '小时',
@@ -41,8 +45,14 @@ window.__ModuleLoader__.load({
       fieldIntervalHint: '0 表示关闭定时备份；否则为 0.25～720 小时。',
       fieldKeep: '普通备份保留份数',
       fieldPreKeep: '更新前快照保留份数',
+      fieldMaxTotalGb: '总容量上限（GB）',
+      fieldMaxTotalGbHint: '默认 8 GB；0 表示不限制。超限时从最旧的归档开始清理，但会保留最新普通备份和最新更新前快照。',
       fieldDestination: '备份目录',
       fieldDestinationHint: '修改后会重启更新前守护进程；已有归档不会自动移动。',
+      retentionCleanupHint: '保存后会立即按新的保留规则清理旧归档，删除后无法恢复。',
+      retentionConfirm: '保留规则已修改：保存后会立即清理超出新规则的旧归档，删除后无法恢复。确认保存并清理？',
+      confirmSaveCleanup: '确认保存并清理',
+      cancel: '取消',
       saveSettings: '保存设置',
       watcherHeading: '更新前守护进程',
       watcherRunning: '运行中',
@@ -61,6 +71,10 @@ window.__ModuleLoader__.load({
       extractSelected: '解包所选',
       forceExtract: '覆盖已存在的解包目录',
       extractHint: '只解包到备份目录的 extracted/ 下，不会改动当前正在运行的 DSH 数据。',
+      deleteArchive: '删除',
+      confirmDelete: '确认删除',
+      deleteConfirmHint: '永久删除此归档及其校验/元数据文件？无法恢复。',
+      deletedDone: '已删除归档',
       noBackups: '还没有备份。',
       kindPre: '更新前快照',
       kindManual: '手动备份',
@@ -71,6 +85,11 @@ window.__ModuleLoader__.load({
       verifyDone: '校验通过',
       extractDone: '已解包',
       settingsSaved: '设置已保存',
+      cleanupRemoved: '已清理旧归档',
+      cleanupFreed: '释放空间',
+      cleanupStillOver: '已保留每类最新一份，但仍超出容量上限',
+      cleanupSkipped: '当前有备份任务在进行，暂未清理；会在下次备份后自动清理',
+      cleanupFailed: '部分旧归档删除失败',
       watcherStarted: '守护进程已启动',
       watcherStopped: '守护进程已停止',
       requestFailed: '请求失败',
@@ -91,6 +110,9 @@ window.__ModuleLoader__.load({
       labelLastBackup: 'Last backup',
       labelLastError: 'Last error',
       labelHost: 'DSH version',
+      labelStorage: 'Archive usage',
+      storageUnlimited: 'Unlimited',
+      overLimit: 'Over limit',
       normal: 'Normal',
       pre: 'Pre-upgrade',
       hoursUnit: 'h',
@@ -109,8 +131,14 @@ window.__ModuleLoader__.load({
       fieldIntervalHint: '0 disables scheduled backups; otherwise 0.25-720.',
       fieldKeep: 'Normal backups to keep',
       fieldPreKeep: 'Pre-upgrade snapshots to keep',
+      fieldMaxTotalGb: 'Total size limit (GB)',
+      fieldMaxTotalGbHint: 'Default 8 GB; 0 means unlimited. Over the limit, the oldest archives are removed while keeping the newest normal backup and newest pre-upgrade snapshot.',
       fieldDestination: 'Backup directory',
       fieldDestinationHint: 'Changing this restarts the pre-upgrade watcher; existing archives are not moved.',
+      retentionCleanupHint: 'Saving applies the new retention rules immediately; deleted archives cannot be restored.',
+      retentionConfirm: 'Retention rules changed. Saving immediately removes archives outside the new rules, which cannot be undone. Save and clean up?',
+      confirmSaveCleanup: 'Save and clean up',
+      cancel: 'Cancel',
       saveSettings: 'Save settings',
       watcherHeading: 'Pre-upgrade watcher',
       watcherRunning: 'Running',
@@ -129,6 +157,10 @@ window.__ModuleLoader__.load({
       extractSelected: 'Extract selected',
       forceExtract: 'Overwrite an existing extracted directory',
       extractHint: 'Extracts only under the backup directory\'s extracted/ folder; the running DSH data is not changed.',
+      deleteArchive: 'Delete',
+      confirmDelete: 'Confirm delete',
+      deleteConfirmHint: 'Permanently delete this archive and its checksum/metadata files? This cannot be undone.',
+      deletedDone: 'Archive deleted',
       noBackups: 'No backups yet.',
       kindPre: 'Pre-upgrade',
       kindManual: 'Manual',
@@ -139,6 +171,11 @@ window.__ModuleLoader__.load({
       verifyDone: 'Verification passed',
       extractDone: 'Archive extracted',
       settingsSaved: 'Settings saved',
+      cleanupRemoved: 'Removed old archives',
+      cleanupFreed: 'Freed',
+      cleanupStillOver: 'Still over the size limit after keeping the newest of each category',
+      cleanupSkipped: 'Cleanup skipped while another backup task is running; it will run after the next backup',
+      cleanupFailed: 'Some old archives could not be deleted',
       watcherStarted: 'Watcher started',
       watcherStopped: 'Watcher stopped',
       requestFailed: 'Request failed',
@@ -158,6 +195,8 @@ window.__ModuleLoader__.load({
       .dsh-lb-btn:focus-visible { outline:2px solid var(--dsw-alias-brand-primary); outline-offset:2px; }
       .dsh-lb-btn:disabled { opacity:.5; cursor:default; }
       .dsh-lb-btn--primary { border-color:var(--dsw-alias-brand-primary); color:var(--dsw-alias-brand-primary); }
+      .dsh-lb-btn--danger { border-color:var(--dsw-alias-state-error-primary); color:var(--dsw-alias-state-error-primary); }
+      .dsh-lb-btn--small { padding:4px 10px; font-size:12px; }
       .dsh-lb-rows { display:grid; grid-template-columns:minmax(120px, max-content) 1fr; gap:6px 16px; align-items:start; }
       .dsh-lb-row-label { color:var(--dsw-alias-label-secondary); }
       .dsh-lb-value { overflow-wrap:anywhere; }
@@ -182,6 +221,9 @@ window.__ModuleLoader__.load({
       .dsh-lb-list { display:flex; flex-direction:column; max-height:280px; overflow:auto; }
       .dsh-lb-archive { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; padding:6px 0; border-bottom:1px solid var(--dsw-alias-border-l1); font-size:13px; }
       .dsh-lb-archive:last-child { border-bottom:0; }
+      .dsh-lb-archive--confirm { gap:6px 10px; margin:4px 0; padding:8px 10px; border:1px solid var(--dsw-alias-state-error-primary); border-radius:8px; }
+      .dsh-lb-confirm-row { flex:1 1 100%; display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+      .dsh-lb-confirm-text { flex:1 1 220px; color:var(--dsw-alias-state-error-primary); font-size:13px; }
       .dsh-lb-name { flex:1 1 240px; min-width:0; overflow-wrap:anywhere; }
       .dsh-lb-badge { white-space:nowrap; padding:1px 8px; border:1px solid var(--dsw-alias-border-l1); border-radius:999px; color:var(--dsw-alias-label-secondary); font-size:12px; }
       .dsh-lb-meta { margin-left:auto; white-space:nowrap; }
@@ -253,11 +295,50 @@ window.__ModuleLoader__.load({
       return t('kindOther')
     }
 
+    function formatStorage(storage, t) {
+      if (!storage) return t('unknown')
+      const used = formatBytes(Number(storage.totalBytes) || 0)
+      const limit = Number(storage.limitBytes) > 0 ? formatBytes(Number(storage.limitBytes)) : t('storageUnlimited')
+      return used + ' / ' + limit + (storage.overLimit ? ' · ' + t('overLimit') : '')
+    }
+
+    function cleanupSummary(t, cleanup) {
+      if (!cleanup) return ''
+      if (cleanup.skipped) return t('cleanupSkipped')
+      const parts = []
+      if (cleanup.removed && cleanup.removed.length) parts.push(t('cleanupRemoved') + ' ' + cleanup.removed.length)
+      if (Number(cleanup.freedBytes) > 0) parts.push(t('cleanupFreed') + ' ' + formatBytes(cleanup.freedBytes))
+      if (cleanup.overLimit) parts.push(t('cleanupStillOver'))
+      if (cleanup.failed && cleanup.failed.length) parts.push(t('cleanupFailed') + ' (' + cleanup.failed.length + ')')
+      return parts.join(' · ')
+    }
+
+    function settingsSaveText(t, value) {
+      const base = t('settingsSaved')
+      const summary = cleanupSummary(t, value && value.cleanup)
+      return summary ? base + ' · ' + summary : base
+    }
+
+    function deleteArchiveText(t, value) {
+      const name = value && value.name ? value.name : ''
+      const freed = value && Number(value.freedBytes) > 0 ? ' · ' + t('cleanupFreed') + ' ' + formatBytes(value.freedBytes) : ''
+      return t('deletedDone') + ': ' + name + freed
+    }
+
+    function retentionChanged(form, settings) {
+      if (!form || !settings) return false
+      return ['keep', 'preKeep', 'maxTotalGb'].some((key) => {
+        const previous = settings[key] ?? (key === 'maxTotalGb' ? 0 : '')
+        return String(form[key] ?? '') !== String(previous)
+      })
+    }
+
     function formFromSettings(data) {
       return {
         intervalHours: String(data.settings.intervalHours ?? ''),
         keep: String(data.settings.keep ?? ''),
         preKeep: String(data.settings.preKeep ?? ''),
+        maxTotalGb: String(data.settings.maxTotalGb ?? '8'),
         destination: data.backupDir || data.settings.destination || '',
       }
     }
@@ -268,6 +349,7 @@ window.__ModuleLoader__.load({
         intervalHours: form.intervalHours,
         keep: form.keep,
         preKeep: form.preKeep,
+        maxTotalGb: form.maxTotalGb,
         destination: form.destination,
       }
     }
@@ -324,6 +406,7 @@ window.__ModuleLoader__.load({
         [t('labelSchedule'), active ? `${s.intervalHours} ${t('hoursUnit')}` : t('scheduleOff')],
         [t('labelRetention'), `${t('normal')} ${s.keep} / ${t('pre')} ${s.preKeep}`],
         [t('labelCounts'), `${t('normal')} ${overview.counts.full} / ${t('pre')} ${overview.counts.pre}`],
+        [t('labelStorage'), formatStorage(overview.storage, t)],
         [t('labelNextDue'), formatNextDue(overview, t)],
         [t('labelLastBackup'), formatTime(overview.state.lastBackupAt, t)],
         [t('labelLastError'), overview.state.lastAutoError || t('none')],
@@ -361,9 +444,22 @@ window.__ModuleLoader__.load({
       )
     }
 
-    function SettingsForm({ t, form, onChange, onSave, busy }) {
+    function SettingsForm({ t, form, onChange, onSave, busy, needsCleanupConfirm }) {
+      const [confirming, setConfirming] = useState(false)
       if (!form) return null
-      const update = (key) => (event) => onChange({ ...form, [key]: event.target.value })
+      const update = (key) => (event) => {
+        setConfirming(false)
+        onChange({ ...form, [key]: event.target.value })
+      }
+      const handleSave = () => {
+        if (needsCleanupConfirm && !confirming) {
+          setConfirming(true)
+          return
+        }
+        setConfirming(false)
+        onSave()
+      }
+      const confirmingCleanup = confirming && needsCleanupConfirm
       return h('section', { className: 'dsh-lb-card' },
         h('h3', null, t('settingsHeading')),
         h('div', { className: 'dsh-lb-form' },
@@ -376,13 +472,23 @@ window.__ModuleLoader__.load({
           h(FormField, { id: 'dsh-lb-prekeep', label: t('fieldPreKeep') },
             h('input', { id: 'dsh-lb-prekeep', className: 'dsh-lb-input', type: 'number', min: '1', max: '30', step: '1', value: form.preKeep, onChange: update('preKeep') })
           ),
+          h(FormField, { id: 'dsh-lb-max-total-gb', label: t('fieldMaxTotalGb'), hint: t('fieldMaxTotalGbHint') },
+            h('input', { id: 'dsh-lb-max-total-gb', className: 'dsh-lb-input', type: 'number', min: '0', max: '1024', step: '0.1', value: form.maxTotalGb, onChange: update('maxTotalGb') })
+          ),
           h(FormField, { id: 'dsh-lb-destination', label: t('fieldDestination'), hint: t('fieldDestinationHint') },
             h('input', { id: 'dsh-lb-destination', className: 'dsh-lb-input', type: 'text', value: form.destination || '', spellCheck: false, onChange: update('destination') })
           )
         ),
-        h('div', { className: 'dsh-lb-actions' },
-          h('button', { type: 'button', className: 'dsh-lb-btn dsh-lb-btn--primary', onClick: onSave, disabled: Boolean(busy) }, t('saveSettings'))
-        )
+        h('p', { className: 'dsh-lb-hint' }, t('retentionCleanupHint')),
+        confirmingCleanup
+          ? h('div', { className: 'dsh-lb-confirm-row' },
+              h('span', { className: 'dsh-lb-confirm-text' }, t('retentionConfirm')),
+              h('button', { type: 'button', className: 'dsh-lb-btn dsh-lb-btn--danger', onClick: handleSave, disabled: Boolean(busy) }, t('confirmSaveCleanup')),
+              h('button', { type: 'button', className: 'dsh-lb-btn', onClick: () => setConfirming(false), disabled: Boolean(busy) }, t('cancel'))
+            )
+          : h('div', { className: 'dsh-lb-actions' },
+              h('button', { type: 'button', className: 'dsh-lb-btn dsh-lb-btn--primary', onClick: handleSave, disabled: Boolean(busy) }, t('saveSettings'))
+            )
       )
     }
 
@@ -411,12 +517,46 @@ window.__ModuleLoader__.load({
       )
     }
 
-    function ArchiveSection({ t, backups, busy, onVerify, onExtract }) {
+    function ArchiveRow({ t, item, busy, pendingDelete, onAskDelete, onConfirmDelete, onCancelDelete }) {
+      const meta = formatBytes(item.size) + ' · ' + formatTime(item.createdAt, t)
+      if (pendingDelete) {
+        return h('div', { className: 'dsh-lb-archive dsh-lb-archive--confirm', role: 'listitem' },
+          h('span', { className: 'dsh-lb-name' }, item.name),
+          h('span', { className: 'dsh-lb-badge' }, kindLabel(t, item.kind)),
+          h('span', { className: 'dsh-lb-muted dsh-lb-meta' }, meta),
+          h('div', { className: 'dsh-lb-confirm-row' },
+            h('span', { className: 'dsh-lb-confirm-text' }, t('deleteConfirmHint')),
+            h('button', { type: 'button', className: 'dsh-lb-btn dsh-lb-btn--danger', onClick: onConfirmDelete, disabled: Boolean(busy) }, t('confirmDelete')),
+            h('button', { type: 'button', className: 'dsh-lb-btn', onClick: onCancelDelete, disabled: Boolean(busy) }, t('cancel'))
+          )
+        )
+      }
+      return h('div', { className: 'dsh-lb-archive', role: 'listitem' },
+        h('span', { className: 'dsh-lb-name' }, item.name),
+        h('span', { className: 'dsh-lb-badge' }, kindLabel(t, item.kind)),
+        h('span', { className: 'dsh-lb-muted dsh-lb-meta' }, meta),
+        item.managed === true
+          ? h('button', {
+              type: 'button',
+              className: 'dsh-lb-btn dsh-lb-btn--danger dsh-lb-btn--small',
+              onClick: onAskDelete,
+              disabled: Boolean(busy),
+              'aria-label': t('deleteArchive') + ': ' + item.name,
+            }, t('deleteArchive'))
+          : null
+      )
+    }
+
+    function ArchiveSection({ t, backups, busy, onVerify, onExtract, onDelete }) {
       const [selection, setSelection] = useState('latest')
       const [force, setForce] = useState(false)
+      const [pendingDelete, setPendingDelete] = useState(null)
       useEffect(() => {
         if (selection !== 'latest' && !backups.some((item) => item.name === selection)) setSelection('latest')
       }, [backups, selection])
+      useEffect(() => {
+        if (pendingDelete && !backups.some((item) => item.name === pendingDelete)) setPendingDelete(null)
+      }, [backups, pendingDelete])
       const choices = [{ value: 'latest', label: t('latest') }, ...backups.map((item) => ({ value: item.name, label: item.name }))]
       const hasArchives = backups.length > 0
       return h('section', { className: 'dsh-lb-card' },
@@ -434,11 +574,16 @@ window.__ModuleLoader__.load({
         ),
         h('p', { className: 'dsh-lb-muted' }, t('extractHint')),
         hasArchives
-          ? h('div', { className: 'dsh-lb-list', role: 'list' }, backups.map((item) => h('div', { key: item.name, className: 'dsh-lb-archive', role: 'listitem' },
-              h('span', { className: 'dsh-lb-name' }, item.name),
-              h('span', { className: 'dsh-lb-badge' }, kindLabel(t, item.kind)),
-              h('span', { className: 'dsh-lb-muted dsh-lb-meta' }, formatBytes(item.size) + ' · ' + formatTime(item.createdAt, t))
-            )))
+          ? h('div', { className: 'dsh-lb-list', role: 'list' }, backups.map((item) => h(ArchiveRow, {
+              key: item.name,
+              t,
+              item,
+              busy,
+              pendingDelete: pendingDelete === item.name,
+              onAskDelete: () => setPendingDelete(item.name),
+              onConfirmDelete: () => { setPendingDelete(null); onDelete(item.name) },
+              onCancelDelete: () => setPendingDelete(null),
+            })))
           : h('p', { className: 'dsh-lb-muted' }, t('noBackups'))
       )
     }
@@ -452,7 +597,8 @@ window.__ModuleLoader__.load({
         verifyLatest: () => controller.perform('verify', { query: 'latest' }, completed('verifyDone')),
         verify: (query) => controller.perform('verify', { query }, completed('verifyDone')),
         extract: (query, force) => controller.perform('extract', { query, force }, (value) => t('extractDone') + ': ' + value.name),
-        save: () => controller.perform('settings.save', { patch: formToPatch(form) }, t('settingsSaved'), { resetForm: true }),
+        deleteArchive: (name) => controller.perform('archive.delete', { name, confirm: true }, (value) => deleteArchiveText(t, value)),
+        save: () => controller.perform('settings.save', { patch: formToPatch(form), cleanupNow: true }, (value) => settingsSaveText(t, value), { resetForm: true }),
         startWatcher: () => controller.perform('watcher.start', {}, t('watcherStarted')),
         stopWatcher: () => controller.perform('watcher.stop', {}, t('watcherStopped')),
       }
@@ -478,9 +624,9 @@ window.__ModuleLoader__.load({
         overview ? h(React.Fragment, null,
           h(StatusCard, { t, overview }),
           h(ActionBar, { t, busy, onBackup: actions.backup, onPre: actions.pre, onVerifyLatest: actions.verifyLatest }),
-          h(SettingsForm, { t, form, onChange: setForm, onSave: actions.save, busy }),
+          h(SettingsForm, { t, form, onChange: setForm, onSave: actions.save, busy, needsCleanupConfirm: retentionChanged(form, overview.settings) }),
           h(WatcherCard, { t, overview, busy, onStart: actions.startWatcher, onStop: actions.stopWatcher }),
-          h(ArchiveSection, { t, backups: overview.backups, busy, onVerify: actions.verify, onExtract: actions.extract })
+          h(ArchiveSection, { t, backups: overview.backups, busy, onVerify: actions.verify, onExtract: actions.extract, onDelete: actions.deleteArchive })
         ) : null
       )
     }

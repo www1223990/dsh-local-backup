@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Local backups",
-    "description": "Scheduled local backups of DSH data and automatic pre-upgrade snapshots. Adds a Local backups settings page and the /backup-local command for backup, status, verification, extraction, scheduling, retention, destination, and watcher control. The pre-upgrade watcher runs with a Node executable outside the DSH install directory so it does not block updates. Archives exclude node_modules, dsh-runtimes, cache, backups, c-relocated, lock files, and temporary files; turning off the bundle stops scheduled backups and the watcher but leaves existing archives on disk."
+    "description": "Scheduled local backups of DSH data and automatic pre-upgrade snapshots. Adds a Local backups settings page and the /backup-local command for backup, status, verification, extraction, scheduling, retention, total size limits, deleting individual archives, destination, and watcher control. Count and size cleanup only removes old archives created by this plugin and keeps the newest normal backup and newest pre-upgrade snapshot. The pre-upgrade watcher runs with a Node executable outside the DSH install directory so it does not block updates. Archives exclude node_modules, dsh-runtimes, cache, backups, c-relocated, lock files, and temporary files; turning off the bundle stops scheduled backups and the watcher but leaves existing archives on disk."
   }
 }

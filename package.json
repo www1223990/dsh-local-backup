@@ -1,6 +1,6 @@
 {
   "name": "dsh-local-backup",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Local scheduled backups and pre-upgrade snapshots for DeepSeek Harness",
   "license": "MIT",
   "author": "www1223990",
